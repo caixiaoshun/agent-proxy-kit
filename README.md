@@ -1,1 +1,66 @@
-# antigravity-proxy-launcher
+# Antigravity Proxy Launcher
+
+用轻量的原生启动脚本为 Google Antigravity 注入代理环境变量，无需开启全局 TUN 模式，也不会修改系统级环境变量。
+
+**进程级代理 · 免 TUN · 零依赖 · Windows 与 macOS 原生脚本**
+
+## 目录结构
+
+```text
+antigravity-proxy-launcher/
+├── macos/
+│   └── launch-antigravity.command
+├── windows/
+│   └── launch-antigravity.bat
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+## 快速开始
+
+请先启动代理客户端，并确认本机代理端口正在监听。脚本默认使用 `http://127.0.0.1:7897`。
+
+### Windows
+
+1. 用记事本打开 `windows/launch-antigravity.bat`，按需修改顶部 `PROXY_URL` 的端口。
+2. 双击 `launch-antigravity.bat` 启动 Antigravity。代理变量仅由此脚本启动的程序继承。
+3. 创建桌面快捷方式：右键 `.bat` 文件，选择“发送到 → 桌面快捷方式”。
+4. 固定到任务栏：右键创建的快捷方式并选择“固定到任务栏”。如果系统没有此选项，可创建指向 `cmd.exe /c "批处理文件完整路径"` 的快捷方式，再固定该快捷方式。
+
+脚本默认查找 `%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`。如果安装位置不同，请修改脚本中的 `ANTIGRAVITY_EXE`。
+
+### macOS
+
+1. 在终端进入仓库目录，为脚本添加可执行权限（通常只需执行一次）：
+
+   ```sh
+   chmod +x macos/launch-antigravity.command
+   ```
+
+2. 按需编辑 `macos/launch-antigravity.command` 顶部的 `PROXY_URL`，修改代理端口。
+3. 双击脚本，或在终端运行：
+
+   ```sh
+   ./macos/launch-antigravity.command
+   ```
+
+若 Antigravity 已经在后台运行，请先按 **Cmd+Q** 完全退出，再通过脚本启动；已运行的进程不会继承新设置的环境变量。
+
+## 常见代理端口参考
+
+端口可能因客户端版本或个人配置而不同，请以代理客户端中的本地监听设置为准。
+
+| 代理客户端 | 常见本地端口 | 类型 / 说明 |
+| --- | ---: | --- |
+| Clash Verge / Mihomo | `7897` | 常见 HTTP / mixed 端口 |
+| Clash | `7890` | 常见 HTTP / mixed 端口 |
+| v2rayN | `10808` | 常见 SOCKS 端口；HTTP 端口常见为 `10809` |
+
+## 注意事项 / FAQ
+
+- **如何更换端口？** 在对应脚本顶部将 `PROXY_URL` 改为代理客户端实际监听的地址，例如 `http://127.0.0.1:7890`。
+- **脚本修改了系统代理吗？** 没有。`HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 和 `NO_PROXY` 只在启动的 Antigravity 进程及其子进程中生效。
+- **Windows 找不到程序怎么办？** 确认 Antigravity 已安装；若安装路径不同，修改 `ANTIGRAVITY_EXE` 为 `Antigravity.exe` 的实际路径。
+- **macOS 启动后代理似乎没有生效？** 确认代理客户端正在运行，并先用 **Cmd+Q** 完全退出已打开的 Antigravity，再通过脚本启动。
+- **为什么需要先启动代理客户端？** 启动器只设置代理地址，不会启动或配置代理客户端；请确认本机地址和端口可用。
