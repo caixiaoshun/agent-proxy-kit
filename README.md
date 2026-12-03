@@ -131,6 +131,25 @@ function proxy_off {
 
 这些命令只影响当前终端及其启动的进程；对于 Antigravity 桌面应用，建议使用上方对应平台的启动脚本，以确保代理变量在应用启动时生效。
 
+### Codex CLI
+
+Codex CLI 启动时会读取 `~/.codex/.env`。创建配置目录并编辑文件：
+
+```sh
+mkdir -p ~/.codex
+nano ~/.codex/.env
+```
+
+在文件中写入以下内容：
+
+```dotenv
+HTTP_PROXY="http://127.0.0.1:7897"
+HTTPS_PROXY="http://127.0.0.1:7897"
+NO_PROXY="localhost,127.0.0.1,::1"
+```
+
+保存后重新启动 Codex CLI 即可生效。这只为 Codex CLI 进程及其启动的子进程设置代理，不会修改系统代理。如果设置了自定义 `CODEX_HOME`，请将 `.env` 文件放在该目录下。
+
 ## 常见代理端口参考
 
 端口可能因客户端版本或个人配置而不同，请以代理客户端中的本地监听设置为准。
