@@ -1,26 +1,28 @@
-# Claude Code 本地代理配置
+[← 返回 Agent Proxy Kit](../../README.md)
 
-通过项目根目录下的 `.claude/settings.local.json` 为 Claude Code 注入代理环境变量。配置仅在 Claude Code 会话及其启动的子进程中生效，不会修改系统级代理。
+# Claude Code
 
-## 配置步骤
+通过目标项目根目录的 `.claude/settings.local.json` 为当前工作区的 Claude Code 会话及其子进程注入环境变量，不会修改系统级代理。
 
-在目标项目工作区根目录复制模板文件 [settings.local.example.json](settings.local.example.json) 为 `.claude/settings.local.json`：
+## 方案一：仅配置代理（最常用）
 
-### macOS / Linux
+在目标项目工作区根目录创建 `.claude/settings.local.json`，直接写入以下内容（将 `7897` 替换为本机代理客户端监听的端口）：
 
-```sh
-mkdir -p .claude
-cp path/to/agent-proxy-kit/cli/claude-code/settings.local.example.json .claude/settings.local.json
+```json
+{
+  "env": {
+    "HTTP_PROXY": "http://127.0.0.1:7897",
+    "HTTPS_PROXY": "http://127.0.0.1:7897",
+    "NO_PROXY": "localhost,127.0.0.1,::1"
+  }
+}
 ```
 
-### Windows（PowerShell）
+保存后重新启动 Claude Code 会话即可生效。
 
-```powershell
-New-Item -ItemType Directory -Force -Path .claude | Out-Null
-Copy-Item path\to\agent-proxy-kit\cli\claude-code\settings.local.example.json .claude\settings.local.json
-```
+## 方案二：代理 + 自定义 API 提供方（可选）
 
-## 模板内容参考
+如果同时需要连接兼容的自定义 API 服务，可参考 [settings.local.example.json](settings.local.example.json) 配置以下字段（仅在使用自定义 API 服务时才需要 `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN` 与 `API_TIMEOUT_MS`，请将示例地址和 Token 替换为自己的值）：
 
 ```json
 {
@@ -35,14 +37,24 @@ Copy-Item path\to\agent-proxy-kit\cli\claude-code\settings.local.example.json .c
 }
 ```
 
-按需将 `HTTP_PROXY` / `HTTPS_PROXY` 改为本地代理客户端监听的端口（默认 `http://127.0.0.1:7897`）。
+<details>
+<summary>已克隆本仓库？通过命令行直接复制模板</summary>
 
-## 说明与注意事项
+- **macOS / Linux**：
 
-- `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN` 和 `API_TIMEOUT_MS` 是可选的 API 提供方配置；只有使用兼容的自定义 API 服务时才需要设置，并请将示例地址和 Token 替换为自己的值。若不使用自定义 API 服务，可删除这三项，只保留代理变量。
-- 请勿将真实 Token 或 `.claude/settings.local.json` 提交到版本库。建议确保目标项目的 `.gitignore` 已忽略 `.claude/settings.local.json`（本仓库的 `.gitignore` 已默认忽略此文件）。
-- 修改保存后，重新启动 Claude Code 会话即可生效。
+  ```sh
+  mkdir -p .claude
+  cp path/to/agent-proxy-kit/cli/claude-code/settings.local.example.json .claude/settings.local.json
+  ```
 
----
+- **Windows（PowerShell）**：
 
-[返回主目录](../../README.md)
+  ```powershell
+  New-Item -ItemType Directory -Force -Path .claude | Out-Null
+  Copy-Item path\to\agent-proxy-kit\cli\claude-code\settings.local.example.json .claude\settings.local.json
+  ```
+
+</details>
+
+> [!WARNING]
+> 切勿将真实 API Token 或 `.claude/settings.local.json` 提交到 Git 仓库。请确认目标项目的 `.gitignore` 已包含 `.claude/settings.local.json`（本仓库的 `.gitignore` 已默认忽略此文件）。
