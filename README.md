@@ -150,6 +150,28 @@ NO_PROXY="localhost,127.0.0.1,::1"
 
 保存后重新启动 Codex CLI 即可生效。这只为 Codex CLI 进程及其启动的子进程设置代理，不会修改系统代理。如果设置了自定义 `CODEX_HOME`，请将 `.env` 文件放在该目录下。
 
+### Claude Code
+
+在仓库工作区根目录创建 `.claude/settings.local.json`：
+
+```sh
+mkdir -p .claude
+```
+
+将以下配置写入 `.claude/settings.local.json`：
+
+```json
+{
+  "env": {
+    "HTTP_PROXY": "http://127.0.0.1:7897",
+    "HTTPS_PROXY": "http://127.0.0.1:7897",
+    "NO_PROXY": "localhost,127.0.0.1,::1"
+  }
+}
+```
+
+重新启动 Claude Code 会话后生效。该工作区本地配置只影响 Claude Code 会话及其启动的子进程，不会修改系统代理；`settings.local.json` 是个人配置，不应提交到版本库。本仓库的 `.gitignore` 已忽略此文件。
+
 ## 常见代理端口参考
 
 端口可能因客户端版本或个人配置而不同，请以代理客户端中的本地监听设置为准。
