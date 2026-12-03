@@ -163,12 +163,17 @@ mkdir -p .claude
 ```json
 {
   "env": {
+    "ANTHROPIC_BASE_URL": "https://api.example.com",
+    "ANTHROPIC_AUTH_TOKEN": "your-api-token",
+    "API_TIMEOUT_MS": "120000",
     "HTTP_PROXY": "http://127.0.0.1:7897",
     "HTTPS_PROXY": "http://127.0.0.1:7897",
     "NO_PROXY": "localhost,127.0.0.1,::1"
   }
 }
 ```
+
+`ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN` 和 `API_TIMEOUT_MS` 是可选的 API 提供方配置；只有使用兼容的自定义 API 服务时才需要设置，并请将示例地址和 Token 替换为自己的值。不要把真实 Token 提交到版本库。若不使用自定义 API 服务，可删除这三项，只保留代理变量。
 
 重新启动 Claude Code 会话后生效。该工作区本地配置只影响 Claude Code 会话及其启动的子进程，不会修改系统代理；`settings.local.json` 是个人配置，不应提交到版本库。本仓库的 `.gitignore` 已忽略此文件。
 
