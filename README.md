@@ -61,6 +61,76 @@ antigravity-proxy-launcher/
 
 若 Antigravity 已经在后台运行，请先按 **Cmd+Q** 完全退出，再通过脚本启动；已运行的进程不会继承新设置的环境变量。
 
+## 可选：在终端切换代理
+
+也可以在终端配置 `proxy_on` / `proxy_off` 命令，临时为当前 shell 及其启动的子进程设置或清除代理变量。这不会修改系统级代理。以下示例默认使用 `http://127.0.0.1:7897`，请确保代理客户端正在监听该端口。
+
+### macOS（zsh / bash）
+
+macOS 默认使用 zsh。将以下函数添加到 `~/.zshrc`；如果使用 bash，则添加到对应的 bash 配置文件（通常是 `~/.bashrc`）：
+
+```sh
+proxy_on() {
+  export HTTP_PROXY="http://127.0.0.1:7897"
+  export HTTPS_PROXY="http://127.0.0.1:7897"
+  export ALL_PROXY="http://127.0.0.1:7897"
+  export NO_PROXY="localhost,127.0.0.1,::1"
+  export http_proxy="$HTTP_PROXY"
+  export https_proxy="$HTTPS_PROXY"
+  export all_proxy="$ALL_PROXY"
+  export no_proxy="$NO_PROXY"
+  echo "Proxy ON: $HTTP_PROXY"
+}
+
+proxy_off() {
+  unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
+  unset http_proxy https_proxy all_proxy no_proxy
+  echo "Proxy OFF"
+}
+```
+
+编辑并重新加载 zsh 配置，然后即可在终端调用：
+
+```sh
+nano ~/.zshrc
+source ~/.zshrc
+proxy_on
+# 运行需要代理的命令
+proxy_off
+```
+
+### Windows（PowerShell）
+
+在 PowerShell 中运行 `notepad $PROFILE` 打开个人配置文件；如果目录或文件尚不存在，可以先运行以下命令创建：
+
+```powershell
+New-Item -ItemType Directory -Force -Path (Split-Path $PROFILE)
+New-Item -ItemType File -Force -Path $PROFILE
+notepad $PROFILE
+```
+
+将以下函数粘贴到配置文件并保存：
+
+```powershell
+function proxy_on {
+    param([string]$Proxy = "http://127.0.0.1:7897")
+    $env:HTTPS_PROXY = $Proxy
+    $env:HTTP_PROXY  = $Proxy
+    $env:ALL_PROXY   = $Proxy
+    $env:NO_PROXY    = "localhost,127.0.0.1,::1"
+    Write-Host "Proxy ON: $Proxy"
+}
+
+function proxy_off {
+    Remove-Item Env:HTTPS_PROXY,Env:HTTP_PROXY,Env:ALL_PROXY,Env:NO_PROXY -ErrorAction SilentlyContinue
+    Write-Host "Proxy OFF"
+}
+```
+
+重新打开 PowerShell，或运行 `. $PROFILE` 加载配置，然后执行 `proxy_on` 开启代理、`proxy_off` 关闭代理。也可以传入其他代理地址，例如 `proxy_on "http://127.0.0.1:7890"`。
+
+这些命令只影响当前终端及其启动的进程；对于 Antigravity 桌面应用，建议使用上方对应平台的启动脚本，以确保代理变量在应用启动时生效。
+
 ## 常见代理端口参考
 
 端口可能因客户端版本或个人配置而不同，请以代理客户端中的本地监听设置为准。
